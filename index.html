@@ -1,176 +1,819 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deep Research Archive — 深度调研报告归档库</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>暖纸研报 · Deep Research Reports</title>
+  <meta name="description" content="个人深度调研报告归档库 · 基于《暖纸对话》UI 与交互设计体系构建，提供交互式 HTML 阅读版与结构化 Markdown 源文件。">
   <style>
     :root {
       --bg: #FAF9F5;
-      --bg-elevated: #FFFFFF;
-      --bg-subtle: #F3F1EA;
-      --text: #1F1E1D;
-      --text-secondary: #5B5750;
-      --text-muted: #847E75;
-      --accent: #D97757;
-      --accent-soft: rgba(217, 119, 87, 0.10);
-      --border: #E6E2D8;
-      --font-serif: "Source Serif 4", "Noto Serif SC", "Songti SC", Georgia, serif;
-      --font-sans: "Inter", "Noto Sans SC", "PingFang SC", -apple-system, sans-serif;
+      --bg2: #F0EEE6;
+      --card: #FFFFFF;
+      --line: #E6E3D8;
+      --ink: #1F1E1D;
+      --ink2: #52504A;
+      --mute: #6C6960;
+      --accent: #C6613F;
+      --accent-text: #A64B2C;
+      --on-accent: #FFFFFF;
+      --accent2: #D97757;
+      --kraft: #D4A27F;
+      --manilla: #EBDBBC;
+      --sage: #53683D;
+      --rose: #A53D30;
+      --sky: #6A9BCC;
+      --shadow: 0 1px 2px rgba(60,50,30,.05), 0 8px 24px -12px rgba(60,50,30,.16);
+      --serif: ui-serif, "New York", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+      --sans: -apple-system, "SF Pro Text", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --ease: cubic-bezier(.32, .72, 0, 1);
     }
-    * { box-sizing: border-box; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #262624;
+        --bg2: #1F1E1D;
+        --card: #30302E;
+        --line: #42413D;
+        --ink: #F5F3EC;
+        --ink2: #CBC8BD;
+        --mute: #A5A298;
+        --accent: #D97757;
+        --accent-text: #E69377;
+        --on-accent: #1F1E1D;
+        --accent2: #E08B6D;
+        --kraft: #D4A27F;
+        --manilla: #5A5038;
+        --sage: #A3B887;
+        --rose: #E58B7C;
+        --sky: #8DB6DD;
+        --shadow: 0 1px 2px rgba(0,0,0,.22), 0 10px 26px -12px rgba(0,0,0,.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #262624;
+      --bg2: #1F1E1D;
+      --card: #30302E;
+      --line: #42413D;
+      --ink: #F5F3EC;
+      --ink2: #CBC8BD;
+      --mute: #A5A298;
+      --accent: #D97757;
+      --accent-text: #E69377;
+      --on-accent: #1F1E1D;
+      --accent2: #E08B6D;
+      --kraft: #D4A27F;
+      --manilla: #5A5038;
+      --sage: #A3B887;
+      --rose: #E58B7C;
+      --sky: #8DB6DD;
+      --shadow: 0 1px 2px rgba(0,0,0,.22), 0 10px 26px -12px rgba(0,0,0,.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
+      min-height: 100dvh;
       background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
+      color: var(--ink);
+      font-family: var(--sans);
       line-height: 1.75;
-      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      transition: background-color 280ms var(--ease), color 280ms var(--ease);
     }
-    .wrap {
-      max-width: 860px;
+
+    :focus-visible {
+      outline: 2px solid var(--kraft);
+      outline-offset: 2px;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 780px;
       margin: 0 auto;
-      padding: 4.5rem 1.5rem 5rem;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .badge {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 0.25rem 0.7rem;
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      min-height: 44px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
-      margin-bottom: 1rem;
+      background: var(--accent);
+      flex-shrink: 0;
     }
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(2rem, 4vw, 2.75rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.75rem;
-    }
-    .lead {
-      color: var(--text-secondary);
-      font-size: 1.05rem;
-      margin: 0 0 3rem;
-      max-width: 640px;
-    }
-    .section-label {
-      font-size: 0.76rem;
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 17px;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 1rem;
-      padding-bottom: 0.6rem;
-      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
     }
-    .card {
-      display: block;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.75rem;
-      margin-bottom: 1.25rem;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      box-shadow: 0 8px 28px rgba(20, 20, 19, 0.06);
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink2);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 80ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease);
     }
+
+    .icon-btn:hover {
+      border-color: var(--kraft);
+      color: var(--ink);
+    }
+
+    .icon-btn:active {
+      transform: scale(.96);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Main container */
+    .shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 18px 80px;
+    }
+
+    /* Hero Greeting + Hand-drawn Book Illustration */
+    .greeting {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .art-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .art-svg {
+      width: 240px;
+      height: 104px;
+      overflow: visible;
+      animation: floatY 3.2s ease-in-out infinite;
+    }
+
+    .art-line {
+      stroke: var(--ink);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: drawLine 1.4s var(--ease) forwards;
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .greeting h1 {
+      font-family: var(--serif);
+      font-size: clamp(27px, 5vw, 31px);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .greeting-sub {
+      font-size: 14.5px;
+      color: var(--mute);
+      margin: 0;
+    }
+
+    /* Search box (28px radius, >=16px font to prevent iOS zoom) */
+    .search-box {
+      position: relative;
+      margin: 0 auto 24px;
+      max-width: 560px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 46px 12px 20px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 220ms var(--ease);
+    }
+
+    .search-input::placeholder {
+      color: var(--mute);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--kraft);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      color: var(--mute);
+      pointer-events: none;
+    }
+
+    /* Featured Hero Card (24px radius) */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      transition: transform 350ms var(--ease), border-color 220ms var(--ease);
+    }
+
+    .hero-card:hover {
+      border-color: var(--kraft);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg2);
+      color: var(--accent-text);
+    }
+
+    .badge-sage {
+      color: var(--sage);
+    }
+
+    .hero-date {
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(21px, 3.6vw, 25px);
+      font-weight: 600;
+      line-height: 1.38;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .hero-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hero-title a:hover {
+      color: var(--accent-text);
+    }
+
+    .hero-desc {
+      font-size: 14.5px;
+      color: var(--ink2);
+      line-height: 1.7;
+      margin: 0 0 16px;
+    }
+
+    /* Stops bar */
+    .stops {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg2);
+      margin-bottom: 18px;
+    }
+
+    .stop {
+      padding: 4px 6px;
+    }
+
+    .stop-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stop-sub {
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+
+    /* Action buttons (>=44px height) */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform 80ms var(--ease), opacity 200ms var(--ease);
+    }
+
+    .btn-primary:hover { opacity: .92; }
+    .btn-primary:active { transform: scale(.96); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--bg2);
+      color: var(--ink2);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: transform 80ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--kraft);
+      color: var(--ink);
+    }
+
+    .btn-secondary:active { transform: scale(.96); }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 28px 0 12px;
+      padding: 0 2px;
+    }
+
+    .sec-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .sec-count {
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+
+    /* Report Grid Cards (20px radius, 15x16 padding, 10px gap) */
+    .report-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .report-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: transform 350ms var(--ease), border-color 220ms var(--ease);
+    }
+
+    .report-card:hover {
+      border-color: var(--kraft);
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
     .card-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 0.5rem;
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 4px;
     }
+
     .card-title {
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      font-weight: 700;
-      line-height: 1.4;
-      margin: 0 0 0.6rem;
-      color: var(--text);
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 0 0 6px;
+      color: var(--ink);
     }
+
     .card-title a {
       color: inherit;
       text-decoration: none;
     }
-    .card-desc {
-      font-size: 0.94rem;
-      color: var(--text-secondary);
-      margin: 0 0 1.15rem;
+
+    .card-title a:hover {
+      color: var(--accent-text);
     }
-    .card-actions {
+
+    .card-desc {
+      font-size: 14.5px;
+      color: var(--ink2);
+      margin: 0 0 12px;
+      line-height: 1.65;
+    }
+
+    .tag-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
     }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.42rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      text-decoration: none;
-      transition: all 0.16s ease;
+
+    .pill {
+      font-size: 12px;
+      color: var(--ink2);
+      background: var(--bg2);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #FFF;
+
+    /* Design System Note Box (16px radius, dashed kraft border) */
+    .note-box {
+      margin-top: 26px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1px dashed var(--kraft);
+      background: var(--bg2);
+      font-size: 13.5px;
+      color: var(--ink2);
     }
-    .btn-primary:hover {
-      background: #C15F3C;
+
+    .note-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-text);
+      margin-bottom: 4px;
     }
-    .btn-secondary {
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
+
+    .note-box a {
+      color: var(--accent-text);
+      text-underline-offset: 3px;
     }
-    .btn-secondary:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 18px;
+      border-radius: 20px;
+      border: 1px dashed var(--line);
+      color: var(--mute);
+      font-size: 14.5px;
+      display: none;
     }
-    footer {
-      margin-top: 4rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.84rem;
-      color: var(--text-muted);
+
+    /* Footer */
+    .footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    @media (max-width: 520px) {
+      .stops { grid-template-columns: 1fr; }
+      .report-card { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="badge">Personal Knowledge Archive</span>
-    <h1>Deep Research Reports</h1>
-    <p class="lead">个人深度调研报告归档库。每篇报告均以 Claude Editorial 风格提供独立可阅读的 HTML 网页版与结构化 Markdown 源文件。</p>
-
-    <div class="section-label">已归档报告 · 1 篇</div>
-
-    <article class="card">
-      <div class="card-meta">2026-12-01 · 写作与人文跨界 · 约 15,203 字 · 30 min read</div>
-      <h2 class="card-title">
-        <a href="./reports/2026-12-01-stem-to-literary-writing-3month-plan/index.html">理工科与工程师背景者的 3 个月文艺文字创作转型方案：认知重构、系统书单与刻意练习蓝图</a>
-      </h2>
-      <p class="card-desc">从布鲁纳叙事模型与雅各布森语言功能切入，拆解理工科写作者的四大认知陷阱、跨界大师范本、分阶段 3 个月系统书单、12 周刻意练习微循环及 Obsidian + Git 创作工作流。</p>
-      <div class="card-actions">
-        <a class="btn btn-primary" href="./reports/2026-12-01-stem-to-literary-writing-3month-plan/index.html">阅读 HTML 排版版 →</a>
-        <a class="btn btn-secondary" href="./reports/2026-12-01-stem-to-literary-writing-3month-plan/report.md">查看 Markdown 源文件</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">暖纸研报</span>
+      </a>
+      <div class="top-actions">
+        <a class="icon-btn" href="./docs/%E6%9A%96%E7%BA%B8%E5%AF%B9%E8%AF%9D_UI%E4%B8%8E%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E6%8C%87%E5%AF%BC%E6%89%8B%E5%86%8C_v2.md" title="阅读设计指导手册">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>设计手册</span>
+        </a>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="切换深浅色主题">
+          <svg id="themeSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span id="themeText">深色</span>
+        </button>
       </div>
-    </article>
+    </div>
+  </header>
 
-    <footer>
-      Designed in Claude Editorial Aesthetic · Dual-Format Archive (HTML + Markdown)
+  <main class="shell">
+    <section class="greeting">
+      <div class="art-wrap" aria-hidden="true">
+        <!-- 240x104 hand-drawn warm paper book illustration: offset organic blobs (.55 opacity) + 2px ink lines -->
+        <svg class="art-svg" viewBox="0 0 240 104" fill="none">
+          <ellipse cx="94" cy="58" rx="44" ry="26" fill="var(--manilla)" opacity=".55"/>
+          <ellipse cx="152" cy="54" rx="38" ry="22" fill="var(--accent2)" opacity=".35"/>
+          <circle cx="188" cy="30" r="14" fill="var(--sky)" opacity=".45"/>
+          <path class="art-line" d="M46 74 C72 64, 98 66, 120 76 C142 66, 168 64, 194 74"/>
+          <path class="art-line" d="M54 34 C78 26, 102 28, 120 40 C138 28, 162 26, 186 34 L192 72 C168 64, 142 66, 120 76 C98 66, 72 64, 48 72 Z"/>
+          <path class="art-line" d="M120 40 L120 76"/>
+          <path class="art-line" d="M68 44 C82 41, 96 42, 108 47"/>
+          <path class="art-line" d="M66 54 C80 51, 94 52, 106 57"/>
+          <path class="art-line" d="M132 47 C144 42, 158 41, 172 44"/>
+          <path class="art-line" d="M134 57 C146 52, 160 51, 174 54"/>
+          <path class="art-line" d="M180 22 L185 16 M192 26 L199 24"/>
+        </svg>
+      </div>
+      <h1>今天翻阅哪一份调研？</h1>
+      <p class="greeting-sub">个人深度调研报告归档库 · 暖纸对话交互版 + 结构化 Markdown 原文</p>
+    </section>
+
+    <div class="search-box">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="本地检索报告标题、主题或关键词…"
+        aria-label="本地检索调研报告"
+      >
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.3-4.3"/>
+      </svg>
+    </div>
+
+    <section id="heroSection" aria-label="最新归档报告"></section>
+
+    <div class="sec-head">
+      <h2 class="sec-title">全部调研报告</h2>
+      <span class="sec-count" id="reportCount"></span>
+    </div>
+
+    <section class="report-grid" id="reportGrid" aria-label="调研报告列表"></section>
+    <div class="empty-state" id="emptyState">本地目录中未匹配到相关报告，换个关键词试试。</div>
+
+    <aside class="note-box">
+      <div class="note-label">设计规范与新增方式</div>
+      本仓库全站 UI 遵循 <a href="./docs/%E6%9A%96%E7%BA%B8%E5%AF%B9%E8%AF%9D_UI%E4%B8%8E%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E6%8C%87%E5%AF%BC%E6%89%8B%E5%86%8C_v2.md">《暖纸对话 · UI 与交互设计指导手册 v2.0》</a>。每份报告均通过 <code>scripts/build.py</code> 校验原文覆盖率与引擎指纹后自动生成独立单文件交互页。
+    </aside>
+
+    <footer class="footer">
+      本地检索目录，非 AI 实时生成 · 暖纸对话体系（HTML 交互版 + Markdown 源文件）
     </footer>
-  </div>
+  </main>
+
+  <script>
+    const REPORTS = [
+      {
+        slug: "2026-12-01-stem-to-literary-writing-3month-plan",
+        date: "2026-12-01",
+        category: "写作与人文跨界",
+        words: "约 15,200 字",
+        chapters: "6 个对话章节",
+        title: "理工科与工程师背景者的 3 个月文艺文字创作转型方案",
+        subtitle: "认知重构、16 单元系统书单、12 周刻意练习与 2026 发表出口",
+        summary: "从布鲁纳叙事模型与雅各布森语言功能切入，拆解理工科写作者的四大认知陷阱、跨界大师实证、3 个月三轨系统书单、每日 60 分钟 12 周刻意练习蓝图、Obsidian + Git 工具链、6 项逐句 Linter 清单及 2026 国内发表梯队。",
+        tags: ["理工科转型", "文艺写作", "布鲁纳模型", "刻意练习", "Text Linter", "2026生态"],
+        stops: [
+          { label: "语言祛魅", sub: "第1月 · W1–W4" },
+          { label: "叙事机杼", sub: "第2月 · W5–W8" },
+          { label: "成稿交付", sub: "第3月 · W9–W12" }
+        ],
+        htmlUrl: "./reports/2026-12-01-stem-to-literary-writing-3month-plan/index.html",
+        mdUrl: "./reports/2026-12-01-stem-to-literary-writing-3month-plan/report.md"
+      }
+    ];
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function bookIconSvg() {
+      return `
+        <svg class="card-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="27" cy="25" r="14" fill="var(--manilla)" opacity=".55"/>
+          <path d="M11 15 C16 13, 21 14, 24 17 C27 14, 32 13, 37 15 L38 34 C33 32, 28 33, 24 36 C20 33, 15 32, 10 34 Z" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 17 L24 36" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function render(query) {
+      const q = (query || "").trim().toLowerCase();
+      const filtered = REPORTS.filter(r => {
+        if (!q) return true;
+        const hay = [r.title, r.subtitle, r.summary, r.category, r.date, ...r.tags].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const heroEl = document.getElementById("heroSection");
+      const gridEl = document.getElementById("reportGrid");
+      const countEl = document.getElementById("reportCount");
+      const emptyEl = document.getElementById("emptyState");
+
+      countEl.textContent = `共 ${filtered.length} 份`;
+
+      if (!filtered.length) {
+        heroEl.innerHTML = "";
+        gridEl.innerHTML = "";
+        emptyEl.style.display = "block";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      const latest = filtered[0];
+
+      heroEl.innerHTML = !q ? `
+        <article class="hero-card">
+          <div class="hero-top">
+            <span class="badge">最新归档 · ${esc(latest.category)}</span>
+            <span class="hero-date">${esc(latest.date)} · ${esc(latest.words)} · ${esc(latest.chapters)}</span>
+          </div>
+          <h2 class="hero-title"><a href="${esc(latest.htmlUrl)}">${esc(latest.title)}</a></h2>
+          <p class="hero-desc">${esc(latest.subtitle)}。${esc(latest.summary)}</p>
+          <div class="stops">
+            ${latest.stops.map(s => `
+              <div class="stop">
+                <div class="stop-label">${esc(s.label)}</div>
+                <div class="stop-sub">${esc(s.sub)}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="actions">
+            <a class="btn-primary" href="${esc(latest.htmlUrl)}">进入暖纸对话阅读</a>
+            <a class="btn-secondary" href="${esc(latest.mdUrl)}">查看 Markdown 原文</a>
+          </div>
+        </article>
+      ` : "";
+
+      gridEl.innerHTML = filtered.map(r => `
+        <article class="report-card">
+          ${bookIconSvg()}
+          <div class="card-body">
+            <div class="card-meta">${esc(r.date)} · ${esc(r.category)} · ${esc(r.words)}</div>
+            <h3 class="card-title"><a href="${esc(r.htmlUrl)}">${esc(r.title)}</a></h3>
+            <p class="card-desc">${esc(r.summary)}</p>
+            <div class="tag-list">
+              ${r.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}
+            </div>
+            <div class="actions">
+              <a class="btn-primary" href="${esc(r.htmlUrl)}">暖纸交互版 (HTML)</a>
+              <a class="btn-secondary" href="${esc(r.mdUrl)}">原文 (Markdown)</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Theme management following system by default + manual override
+    const root = document.documentElement;
+    const themeBtn = document.getElementById("themeBtn");
+    const themeText = document.getElementById("themeText");
+    const themeSvg = document.getElementById("themeSvg");
+
+    function isDarkNow() {
+      const attr = root.getAttribute("data-theme");
+      if (attr === "dark") return true;
+      if (attr === "light") return false;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    function syncThemeUI() {
+      const dark = isDarkNow();
+      themeText.textContent = dark ? "浅色" : "深色";
+      themeSvg.innerHTML = dark
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+        : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+    }
+
+    try {
+      const saved = localStorage.getItem("warm-paper-archive-theme");
+      if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+    } catch (e) {}
+    syncThemeUI();
+
+    themeBtn.addEventListener("click", () => {
+      const next = isDarkNow() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("warm-paper-archive-theme", next); } catch (e) {}
+      syncThemeUI();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      render(e.target.value);
+    });
+
+    render("");
+  </script>
 </body>
 </html>
